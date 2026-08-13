@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Nernst Engine - Electrochemistry Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #060913;
+            --bg-card: rgba(13, 20, 36, 0.85);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --accent-cyan: #38bdf8;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --accent-green: #34d399;
+            --accent-yellow: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(192, 132, 252, 0.1) 0%, transparent 45%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 2.2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                        0 0 35px rgba(56, 189, 248, 0.15);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .card-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.8rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: rgba(8, 11, 19, 0.85);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+
+        select {
+            background: rgba(8, 11, 19, 0.85);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            padding: 0.75rem;
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .toggle-box {
+            display: flex;
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.5rem;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .preset-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: rgba(192, 132, 252, 0.1);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            color: var(--accent-purple);
+            padding: 0.3rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pill:hover {
+            background: var(--accent-purple);
+            color: #000;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .stat-box.primary {
+            border-color: rgba(56, 189, 248, 0.3);
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.1) 0%, rgba(0,0,0,0.4) 100%);
+        }
+
+        .stat-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .step-box {
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 3px solid var(--accent-purple);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 800px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .container { padding: 1.2rem; }
+            h1 { font-size: 1.6rem; }
+            .stat-value { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Nernst Engine</h1>
+        <p>Precision Electrochemistry & Cell Potential Calculator</p>
+    </header>
+
+    <div class="main-layout">
+        <!-- Input Parameters Card -->
+        <div class="card">
+            <div class="card-header">Input Parameters</div>
+
+            <!-- Mode Selector -->
+            <div class="input-group">
+                <label>INPUT METHOD FOR Q</label>
+                <div class="toggle-box">
+                    <div class="toggle-btn active" id="btnModeQ" onclick="setQMode('direct')">Direct Q Value</div>
+                    <div class="toggle-btn" id="btnModeIon" onclick="setQMode('ions')">Ion Concentrations</div>
+                </div>
+            </div>
+
+            <!-- Standard Potential E0 -->
+            <div class="input-group">
+                <label for="inputE0">STANDARD CELL POTENTIAL (E°_cell) [V]</label>
+                <input type="number" id="inputE0" step="0.01" value="1.10">
+            </div>
+
+            <!-- Electrons n -->
+            <div class="input-group">
+                <label for="inputN">ELECTRONS TRANSFERRED (n)</label>
+                <input type="number" id="inputN" min="1" max="12" step="1" value="2">
+            </div>
+
+            <!-- Temperature T -->
+            <div class="input-group">
+                <label for="inputT">TEMPERATURE (T)</label>
+                <div class="input-row">
+                    <input type="number" id="inputT" step="0.1" value="25">
+                    <select id="unitT" onchange="calculateNernst()">
+                        <option value="C">°C</option>
+                        <option value="K">K</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Direct Q Input -->
+            <div class="input-group" id="groupDirectQ">
+                <label for="inputQ">REACTION QUOTIENT (Q)</label>
+                <input type="number" id="inputQ" step="any" min="0.00000001" value="0.10">
+            </div>
+
+            <!-- Ion Concentration Inputs -->
+            <div id="groupIonQ" style="display: none; gap: 1rem; flex-direction: column;">
+                <div class="input-group">
+                    <label for="inputAnodeIon">ANODE ION CONCENTRATION [Product] (M)</label>
+                    <input type="number" id="inputAnodeIon" step="any" min="0.000001" value="0.10">
+                </div>
+                <div class="input-group">
+                    <label for="inputCathodeIon">CATHODE ION CONCENTRATION [Reactant] (M)</label>
+                    <input type="number" id="inputCathodeIon" step="any" min="0.000001" value="1.00">
+                </div>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="input-group">
+                <label>QUICK PRESETS</label>
+                <div class="preset-pills">
+                    <span class="pill" onclick="applyPreset(1.10, 2, 0.1, 'Daniell Cell (Zn-Cu)')">Daniell Cell</span>
+                    <span class="pill" onclick="applyPreset(0.00, 2, 0.1, 'Concentration Cell')">Conc. Cell</span>
+                    <span class="pill" onclick="applyPreset(0.46, 2, 0.01, 'Cu-Ag Cell')">Cu-Ag Cell</span>
+                    <span class="pill" onclick="applyPreset(2.71, 2, 1.0, 'Mg-Cu Cell')">Mg-Cu Cell</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Results & Math Steps Card -->
+        <div class="card">
+            <div class="card-header">Computed Engine Results</div>
+
+            <!-- Primary E_cell Output -->
+            <div class="stat-box primary">
+                <div class="stat-label">NON-STANDARD CELL POTENTIAL (E_cell)</div>
+                <div class="stat-value" id="outEcell">1.130 V</div>
+                <div class="stat-sub" id="outSpontaneity">Spontaneous Cell Reaction (E > 0)</div>
+            </div>
+
+            <!-- Secondary Thermodynamics Metrics -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                <div class="stat-box">
+                    <div class="stat-label">GIBBS FREE ENERGY (ΔG)</div>
+                    <div class="stat-sub" id="outGibbs" style="color:#fff; font-weight:700; font-size:0.95rem;">-218.06 kJ/mol</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">EQUILIBRIUM CONSTANT (Kc)</div>
+                    <div class="stat-sub" id="outKc" style="color:#fff; font-weight:700; font-size:0.95rem;">1.71 × 10³⁷</div>
+                </div>
+            </div>
+
+            <!-- Mathematical Steps Derivation -->
+            <div class="input-group">
+                <label>STEP-BY-STEP MATHEMATICAL DERIVATION</label>
+                <div class="step-box" id="outSteps">Calculating...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Universal Constants
+    const R = 8.314462618;  // J / (mol·K)
+    const F = 96485.3321;   // C / mol
+
+    let qMode = 'direct'; // 'direct' or 'ions'
+
+    const inputE0 = document.getElementById('inputE0');
+    const inputN = document.getElementById('inputN');
+    const inputT = document.getElementById('inputT');
+    const unitT = document.getElementById('unitT');
+    const inputQ = document.getElementById('inputQ');
+    const inputAnodeIon = document.getElementById('inputAnodeIon');
+    const inputCathodeIon = document.getElementById('inputCathodeIon');
+
+    const groupDirectQ = document.getElementById('groupDirectQ');
+    const groupIonQ = document.getElementById('groupIonQ');
+    const btnModeQ = document.getElementById('btnModeQ');
+    const btnModeIon = document.getElementById('btnModeIon');
+
+    function setQMode(mode) {
+        qMode = mode;
+        if (mode === 'direct') {
+            groupDirectQ.style.display = 'flex';
+            groupIonQ.style.display = 'none';
+            btnModeQ.classList.add('active');
+            btnModeIon.classList.remove('active');
+        } else {
+            groupDirectQ.style.display = 'none';
+            groupIonQ.style.display = 'flex';
+            btnModeIon.classList.add('active');
+            btnModeQ.classList.remove('active');
+        }
+        calculateNernst();
+    }
+
+    function applyPreset(e0, n, q, name) {
+        inputE0.value = e0;
+        inputN.value = n;
+        inputT.value = 25;
+        unitT.value = 'C';
+        inputQ.value = q;
+        inputAnodeIon.value = q;
+        inputCathodeIon.value = 1.0;
+        setQMode('direct');
+    }
+
+    function calculateNernst() {
+        const e0 = parseFloat(inputE0.value) || 0;
+        const n = parseInt(inputN.value) || 1;
+        let tInput = parseFloat(inputT.value) || 0;
+
+        // Convert Temperature to Kelvin
+        let tempK = unitT.value === 'C' ? tInput + 273.15 : tInput;
+        if (tempK <= 0) tempK = 0.001; // Avoid divide by zero or negative absolute temperature
+
+        // Determine Q
+        let Q = 1.0;
+        if (qMode === 'direct') {
+            Q = parseFloat(inputQ.value) || 1.0;
+        } else {
+            const anodeConc = parseFloat(inputAnodeIon.value) || 1.0;
+            const cathodeConc = parseFloat(inputCathodeIon.value) || 1.0;
+            Q = anodeConc / cathodeConc;
+        }
+
+        if (Q <= 0) Q = 1e-12; // Safety floor
+
+        // Nernst Equation Terms
+        // Slope factor S = (R * T * ln(10)) / (n * F) = (2.302585 * R * T) / (n * F)
+        const thermalVoltage = (R * tempK) / F; // RT/F
+        const nernstFactor = thermalVoltage * Math.log(10); // 0.05916 at 298.15K
+        const slope = nernstFactor / n;
+        const logQ = Math.log10(Q);
+        const correctionTerm = slope * logQ;
+
+        // Cell Potential
+        const eCell = e0 - correctionTerm;
+
+        // Thermodynamics: ΔG = -n * F * Ecell (in kJ/mol)
+        const deltaG = (-n * F * eCell) / 1000;
+
+        // Equilibrium Constant: log10(Kc) = (n * F * E0) / (2.303 * R * T)
+        const logKc = (n * e0) / nernstFactor;
+        const kc = Math.pow(10, logKc);
+
+        // Update Primary Outputs
+        document.getElementById('outEcell').innerText = eCell.toFixed(3) + " V";
+        
+        const spontEl = document.getElementById('outSpontaneity');
+        if (eCell > 0) {
+            spontEl.innerText = "Spontaneous Cell Reaction (E > 0)";
+            spontEl.style.color = "#34d399";
+        } else if (eCell < 0) {
+            spontEl.innerText = "Non-Spontaneous / Electrolytic Cell (E < 0)";
+            spontEl.style.color = "#f472b6";
+        } else {
+            spontEl.innerText = "Cell at Equilibrium (E = 0)";
+            spontEl.style.color = "#fbbf24";
+        }
+
+        document.getElementById('outGibbs').innerText = `${deltaG.toFixed(2)} kJ/mol`;
+        document.getElementById('outKc').innerText = kc > 1e6 || kc < 1e-4 ? kc.toExponential(2) : kc.toFixed(2);
+
+        // Generate Math Derivation Text
+        const stepText = 
+`1. Temperature Conversion:
+   T = ${tempK.toFixed(2)} K
+
+2. Nernst Slope Factor [(2.303·R·T)/(n·F)]:
+   Factor = (2.303 × 8.314 × ${tempK.toFixed(2)}) / (${n} × 96485)
+          = ${(nernstFactor / n).toFixed(5)} V
+
+3. Reaction Quotient (Q):
+   Q = ${Q >= 1e4 || Q <= 1e-4 ? Q.toExponential(3) : Q.toFixed(4)}
+   log₁₀(Q) = ${logQ.toFixed(4)}
+
+4. Nernst Equation:
+   E_cell = E° - [(2.303·R·T)/(n·F)] · log₁₀(Q)
+   E_cell = ${e0.toFixed(3)} - (${(nernstFactor/n).toFixed(5)} × ${logQ.toFixed(4)})
+   E_cell = ${e0.toFixed(3)} - (${correctionTerm.toFixed(4)})
+   E_cell = ${eCell.toFixed(4)} V`;
+
+        document.getElementById('outSteps').innerText = stepText;
+    }
+
+    // Attach Event Listeners
+    [inputE0, inputN, inputT, inputQ, inputAnodeIon, inputCathodeIon].forEach(elem => {
+        elem.addEventListener('input', calculateNernst);
+    });
+
+    // Initial Calculation
+    calculateNernst();
+</script>
+
+</body>
+</html>
