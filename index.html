@@ -243,6 +243,40 @@
             white-space: pre-wrap;
         }
 
+        /* Footer Styles */
+        footer {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-purple);
+            text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+        }
+
         @media (max-width: 800px) {
             .main-layout { grid-template-columns: 1fr; }
             .container { padding: 1.2rem; }
@@ -357,6 +391,14 @@
             </div>
         </div>
     </div>
+
+    <footer>
+        <p>Designed & Developed by Aditya Kumar Kurmi</p>
+        <div class="social-links">
+            <a href="https://instagram.com/aaditya.i8" target="_blank">Instagram</a>
+            <a href="https://t.me/Aditya kurmi" target="_blank">Telegram</a>
+        </div>
+    </footer>
 </div>
 
 <script>
@@ -428,7 +470,6 @@
         if (Q <= 0) Q = 1e-12; // Safety floor
 
         // Nernst Equation Terms
-        // Slope factor S = (R * T * ln(10)) / (n * F) = (2.302585 * R * T) / (n * F)
         const thermalVoltage = (R * tempK) / F; // RT/F
         const nernstFactor = thermalVoltage * Math.log(10); // 0.05916 at 298.15K
         const slope = nernstFactor / n;
